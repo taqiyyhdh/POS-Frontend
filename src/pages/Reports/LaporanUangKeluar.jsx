@@ -256,21 +256,26 @@ export default function LaporanUangKeluar() {
   // - Memilih "+ Kategori baru": kalau namanya ternyata sudah ada (huruf
   //   besar/kecil diabaikan), pakai kategori lama itu. Kalau belum ada,
   //   baru dibuat. Jadi "air" tidak menjadi kategori kembar dari "Air".
+  // Hasil: { id, dibuatBaru }. dibuatBaru = true kalau kategori baru saja
+  // dibuat di sini, supaya bisa dihapus lagi kalau pengeluaran gagal disimpan.
   const tentukanKategoriId = async () => {
     if (form.kategori_id !== KATEGORI_BARU) {
-      return form.kategori_id;
+      return { id: form.kategori_id, dibuatBaru: false };
     }
 
     const nama = namaKategori.trim();
-    const sudahAda = kategori.find(
-      (item) =>
-        String(item.nama_kategori || "")
-          .trim()
-          .toLowerCase() === nama.toLowerCase(),
-    );
+    const cariNama = (daftar) =>
+      daftar.find(
+        (item) =>
+          String(item.nama_kategori || "")
+            .trim()
+            .toLowerCase() === nama.toLowerCase(),
+      );
+
+    const sudahAda = cariNama(kategori);
 
     if (sudahAda) {
-      return sudahAda.id;
+      return { id: sudahAda.id, dibuatBaru: false };
     }
 
     setMenyimpanKategori(true);
@@ -285,7 +290,21 @@ export default function LaporanUangKeluar() {
         throw new Error("Kategori baru gagal disimpan.");
       }
 
-      return kategoriBaru.id;
+      return { id: kategoriBaru.id, dibuatBaru: true };
+    } catch (err) {
+      // 409 = nama sudah dipakai. Artinya daftar di layar sudah ketinggalan
+      // (mis. admin lain baru menambahkannya). Ambil ulang daftar, lalu pakai
+      // kategori yang sudah ada itu, jangan gagalkan penyimpanan.
+      if (err.response?.status !== 409) throw err;
+
+      const ulang = await api.get("/pengeluaran/kategori");
+      const daftar = Array.isArray(ulang.data?.data) ? ulang.data.data : [];
+      setKategori(daftar);
+
+      const ternyataAda = cariNama(daftar);
+      if (!ternyataAda) throw err;
+
+      return { id: ternyataAda.id, dibuatBaru: false };
     } finally {
       setMenyimpanKategori(false);
     }
@@ -322,8 +341,12 @@ export default function LaporanUangKeluar() {
 
     setMenyimpan(true);
 
+    // Diisi kalau kategori baru dibuat untuk pengeluaran ini
+    let idKategoriBaru = null;
+
     try {
-      const kategoriTerpilihId = await tentukanKategoriId();
+      const { id: kategoriTerpilihId, dibuatBaru } = await tentukanKategoriId();
+      if (dibuatBaru) idKategoriBaru = kategoriTerpilihId;
 
       const payload = {
         tanggal: form.tanggal,
@@ -349,6 +372,17 @@ export default function LaporanUangKeluar() {
       await ambilLaporan();
     } catch (err) {
       console.error("Gagal menyimpan pengeluaran:", err);
+
+      // Kategori baru sudah terlanjur dibuat, tetapi pengeluarannya gagal:
+      // hapus lagi supaya tidak tertinggal kategori kosong. Aman, karena
+      // backend menolak menghapus kategori yang sudah dipakai pengeluaran.
+      if (idKategoriBaru) {
+        try {
+          await api.delete(`/pengeluaran/kategori/${idKategoriBaru}`);
+        } catch (errHapus) {
+          console.error("Gagal membatalkan kategori baru:", errHapus);
+        }
+      }
 
       setPesanForm(
         err.response?.data?.message ||
