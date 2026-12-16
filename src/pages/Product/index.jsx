@@ -60,12 +60,27 @@ export default function Product() {
 
   const fetchProducts = async () => {
     try {
-      const response = await getProducts({
-        limit: 1000,
-      });
+      // Backend mengirim maksimal 50 produk per panggilan (limit: 1000 tetap
+      // dipotong jadi 50). Halaman ini memfilter & mengurutkan di browser,
+      // jadi semua halaman diambil: halaman 1 dulu untuk tahu totalPages,
+      // lalu sisanya sekaligus (paralel).
+      const BATAS_BACKEND = 50;
+      const pertama = await getProducts({ page: 1, limit: BATAS_BACKEND });
+      const totalHalaman = pertama.pagination?.totalPages || 1;
+      const sisanya = await Promise.all(
+        Array.from({ length: totalHalaman - 1 }, (_, i) =>
+          getProducts({ page: i + 2, limit: BATAS_BACKEND })
+        )
+      );
 
-      let productList = response.data || [];
-      
+      // Map per id: kalau ada produk baru ditambahkan di tengah pengambilan,
+      // urutan halaman bergeser dan satu produk bisa terambil dua kali.
+      const perId = new Map();
+      [pertama, ...sisanya].forEach((res) =>
+        (res.data || []).forEach((p) => perId.set(p.id, p))
+      );
+      let productList = [...perId.values()];
+
       let mapped = productList.map(p => ({
         id: p.id,
         product_name: p.product_name || p.nama_produk,
