@@ -27,27 +27,37 @@ export default function Pagination({ page, totalPages, onPageChange }) {
     return pages;
   };
 
+  // Ukuran tombol: di ponsel 44px (mudah disentuh), mulai 640px kembali 40px.
+  const tombolPanah =
+    "flex items-center justify-center h-11 min-w-11 px-3 sm:h-10 sm:px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 active:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm";
+
   return (
-    <div className="flex items-center justify-center gap-1.5">
+    <nav aria-label="Navigasi halaman" className="flex items-center justify-center gap-1 sm:gap-1.5">
       {/* Tombol Sebelumnya («) */}
       <button
         type="button"
-        className="flex items-center justify-center h-10 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
+        aria-label="Halaman sebelumnya"
+        className={tombolPanah}
         disabled={page === 1}
         onClick={() => onPageChange(page - 1)}
       >
         «
       </button>
 
-      {/* Daftar Kotak Nomor Halaman (Lebih besar & sudut agak bundar) */}
+      {/* Daftar nomor halaman. Di layar < 640px hanya halaman aktif dan
+          tetangganya (±1) yang tampil, supaya deretan tombol muat di ponsel. */}
       {getPageNumbers().map((p) => (
         <button
           key={p}
           type="button"
-          className={`flex items-center justify-center h-10 min-w-[40px] px-3 rounded-xl border text-sm font-semibold transition-colors shadow-sm ${
+          aria-label={`Halaman ${p}`}
+          aria-current={page === p ? "page" : undefined}
+          className={`${
+            Math.abs(p - page) > 1 ? "hidden sm:flex" : "flex"
+          } items-center justify-center h-11 min-w-11 sm:h-10 sm:min-w-10 px-3 rounded-xl border text-sm font-semibold transition-colors shadow-sm ${
             page === p
               ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
-              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50 active:bg-slate-100"
           }`}
           onClick={() => onPageChange(p)}
         >
@@ -58,12 +68,13 @@ export default function Pagination({ page, totalPages, onPageChange }) {
       {/* Tombol Selanjutnya (») */}
       <button
         type="button"
-        className="flex items-center justify-center h-10 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
+        aria-label="Halaman berikutnya"
+        className={tombolPanah}
         disabled={page === totalPages}
         onClick={() => onPageChange(page + 1)}
       >
         »
       </button>
-    </div>
+    </nav>
   );
 }

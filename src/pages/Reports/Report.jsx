@@ -20,6 +20,13 @@ import Sidebar from "../../layouts/Sidebar";
 import Navbar from "../../layouts/Navbar";
 import TransactionDetailModal from "../../components/TransactionDetailModal";
 
+// Jumlah barang dalam satu transaksi (dipakai tabel desktop dan kartu ponsel)
+const hitungItem = (trx) =>
+  (Array.isArray(trx.details) ? trx.details : []).reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
+
 export default function LaporanPenjualan() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -313,7 +320,7 @@ export default function LaporanPenjualan() {
         <Sidebar />
       </div>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-nav-bawah lg:pb-0 print:pb-0">
         {/* Navbar */}
         <div className="print:hidden">
           <Navbar title="Laporan Penjualan" />
@@ -482,7 +489,7 @@ export default function LaporanPenjualan() {
           </section>
 
           {/* Kartu ringkasan */}
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <SummaryCard
               title="Total Penjualan"
               value={formatRupiah(summary.totalPenjualan)}
@@ -550,7 +557,55 @@ export default function LaporanPenjualan() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* PONSEL (< 768px): satu kartu per transaksi */}
+              <ul className="divide-y divide-slate-100 md:hidden print:hidden">
+                {paginatedTransactions.map((trx, index) => (
+                  <li key={trx.id ?? trx.invoice_no ?? index} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-blue-600">
+                          {trx.invoice_no || "-"}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {formatDate(trx.createdAt)}
+                        </p>
+                      </div>
+
+                      <p className="shrink-0 text-right text-sm font-bold text-slate-900">
+                        {formatRupiah(trx.total_price)}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <p className="min-w-0 truncate text-xs text-slate-600">
+                        {getCashierName(trx)} · {hitungItem(trx)} item
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDetail(trx)}
+                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-50 px-4 text-xs font-semibold text-blue-600 transition hover:bg-blue-100 active:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                      >
+                        <Eye size={15} />
+                        Detail
+                      </button>
+                    </div>
+                  </li>
+                ))}
+
+                <li className="flex items-center justify-between gap-3 bg-slate-50 p-4">
+                  <span className="text-sm font-bold text-slate-700">
+                    TOTAL PENJUALAN
+                  </span>
+                  <span className="text-sm font-bold text-blue-700">
+                    {formatRupiah(summary.totalPenjualan)}
+                  </span>
+                </li>
+              </ul>
+
+              {/* LAYAR >= 768px dan SAAT DICETAK: tabel */}
+              <div className="hidden overflow-x-auto md:block print:block">
                 <table className="w-full min-w-[900px] border-collapse text-left">
                   <thead className="bg-slate-50 print:bg-slate-100">
                     <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
@@ -568,15 +623,7 @@ export default function LaporanPenjualan() {
 
                   <tbody>
                     {paginatedTransactions.map((trx, index) => {
-                      const items = Array.isArray(trx.details)
-                        ? trx.details
-                        : [];
-
-                      const totalItems = items.reduce(
-                        (sum, item) =>
-                          sum + Number(item.quantity || 0),
-                        0
-                      );
+                      const totalItems = hitungItem(trx);
 
                       return (
                         <tr
@@ -641,6 +688,7 @@ export default function LaporanPenjualan() {
                   </tfoot>
                 </table>
               </div>
+              </>
             )}
           </section>
 
@@ -796,16 +844,18 @@ export default function LaporanPenjualan() {
 // Komponen kartu ringkasan
 function SummaryCard({ title, value, icon }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm print:break-inside-avoid print:shadow-none">
-      <div className="mb-4 flex items-center justify-between print:hidden">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 print:break-inside-avoid print:shadow-none">
+      {/* Ponsel (< 640px, 2 kolom): judul dan ikon kecil sebaris.
+          >= 640px: ikon di atas judul seperti semula (flex-col-reverse). */}
+      <div className="flex items-start justify-between gap-2 sm:flex-col-reverse sm:justify-start sm:gap-4">
+        <p className="text-xs text-slate-500 sm:text-sm">{title}</p>
+
+        <div className="shrink-0 rounded-lg bg-blue-50 p-1.5 text-blue-600 sm:p-2.5 print:hidden max-sm:[&_svg]:size-4">
           {icon}
         </div>
       </div>
 
-      <p className="text-sm text-slate-500">{title}</p>
-
-      <h3 className="mt-1 break-words text-xl font-bold text-slate-800">
+      <h3 className="mt-1 break-words text-lg font-bold text-slate-800 sm:text-xl">
         {value}
       </h3>
     </div>

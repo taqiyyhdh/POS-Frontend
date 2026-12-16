@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import api from "../../services/api";
 import Sidebar from "../../layouts/Sidebar";
+import Navbar from "../../layouts/Navbar";
 
 const formatRupiah = (value) =>
   new Intl.NumberFormat("id-ID", {
@@ -418,8 +419,16 @@ export default function LaporanUangKeluar() {
         <Sidebar />
       </div>
 
-      <main className="min-w-0 flex-1 p-4 md:p-8 print:w-full print:min-w-0 print:p-0">
-        <div className="mx-auto max-w-7xl space-y-6 print:max-w-none print:space-y-4">
+      <main className="flex min-w-0 flex-1 flex-col pb-nav-bawah lg:pb-0 print:block print:w-full print:min-w-0 print:pb-0">
+        {/* Navbar: judul halaman, tombol Menu (ponsel), dan profil/logout */}
+        <div className="print:hidden">
+          <Navbar
+            title="Laporan Uang Keluar"
+            subtitle="Pantau dan evaluasi seluruh pengeluaran konter Anda."
+          />
+        </div>
+
+        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8 print:max-w-none print:space-y-4 print:p-0">
           {/* KOP LAPORAN CETAK */}
           <header className="mb-5 hidden border-b-2 border-slate-700 pb-4 text-center print:block">
             <h1 className="text-xl font-bold uppercase tracking-wide text-slate-900">
@@ -443,42 +452,26 @@ export default function LaporanUangKeluar() {
             </p>
           </header>
 
-          {/* JUDUL DAN TOMBOL */}
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
-            <div>
-              <p className="text-sm font-medium text-blue-600">
-                POSify / Laporan
-              </p>
+          {/* TOMBOL AKSI (judul sudah ada di Navbar) */}
+          <div className="flex flex-wrap gap-2 sm:justify-end print:hidden">
+            <button
+              type="button"
+              onClick={bukaModal}
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            >
+              <Plus size={17} />
+              Tambah Pengeluaran
+            </button>
 
-              <h1 className="mt-1 text-2xl font-bold text-slate-800 md:text-3xl">
-                Laporan Uang Keluar
-              </h1>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Pantau dan evaluasi seluruh pengeluaran konter Anda.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={bukaModal}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
-              >
-                <Plus size={17} />
-                Tambah Pengeluaran
-              </button>
-
-              <button
-                type="button"
-                onClick={() => window.print()}
-                disabled={loading}
-                className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
-              >
-                <Printer size={17} />
-                Cetak Laporan
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              disabled={loading}
+              className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
+            >
+              <Printer size={17} />
+              Cetak Laporan
+            </button>
           </div>
 
           {/* FILTER LAPORAN */}
@@ -567,8 +560,10 @@ export default function LaporanUangKeluar() {
           )}
 
           {/* KARTU RINGKASAN */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 print:grid-cols-3">
+            {/* Angka terpenting: lebar penuh di bawah 1024px, sepertiga di layar lebar & cetak */}
             <SummaryCard
+              className="col-span-2 lg:col-span-1 print:col-span-1"
               title="Total Uang Keluar"
               value={formatRupiah(ringkasan.total_pengeluaran)}
               note="Sesuai filter yang dipilih"
@@ -674,7 +669,69 @@ export default function LaporanUangKeluar() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto print:overflow-visible">
+                {/* PONSEL (< 768px): satu kartu per pengeluaran */}
+                <ul className="divide-y divide-slate-100 md:hidden print:hidden">
+                  {dataHalaman.map((item, index) => (
+                    <li key={item.id ?? index} className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                            {item.kategori?.nama_kategori || "-"}
+                          </span>
+
+                          <p className="mt-1.5 break-words text-sm text-slate-700">
+                            {item.keterangan || "-"}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {formatTanggal(item.tanggal)} ·{" "}
+                            <span className="capitalize">
+                              {item.metode_pembayaran || "-"}
+                            </span>
+                          </p>
+                        </div>
+
+                        <p className="shrink-0 text-right text-sm font-bold text-slate-900">
+                          {formatRupiah(item.nominal)}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => bukaEdit(item)}
+                          aria-label={`Edit pengeluaran ${indeksPertama + index + 1}`}
+                          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 text-sm font-semibold text-amber-700 hover:bg-amber-100 active:bg-amber-200"
+                        >
+                          <Pencil size={15} />
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => hapusPengeluaran(item)}
+                          aria-label={`Hapus pengeluaran ${indeksPertama + index + 1}`}
+                          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 text-sm font-semibold text-rose-700 hover:bg-rose-100 active:bg-rose-200"
+                        >
+                          <Trash2 size={15} />
+                          Hapus
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+
+                  <li className="flex items-center justify-between gap-3 bg-slate-50 p-4">
+                    <span className="text-sm font-bold text-slate-800">
+                      Total Pengeluaran
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {formatRupiah(ringkasan.total_pengeluaran)}
+                    </span>
+                  </li>
+                </ul>
+
+                {/* LAYAR >= 768px dan SAAT DICETAK: tabel */}
+                <div className="hidden overflow-x-auto md:block print:block print:overflow-visible">
                   <table className="w-full min-w-[850px] table-auto text-left text-sm print:min-w-0 print:table-fixed print:text-xs">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 print:bg-slate-100">
                       <tr>
@@ -1080,20 +1137,27 @@ export default function LaporanUangKeluar() {
   );
 }
 
-function SummaryCard({ title, value, note, icon }) {
+function SummaryCard({ title, value, note, icon, className = "" }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm print:break-inside-avoid print:shadow-none">
-      <div className="mb-3 flex items-center justify-between print:hidden">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">{icon}</div>
+    <div
+      className={`rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 print:break-inside-avoid print:shadow-none ${className}`}
+    >
+      {/* Ponsel (< 640px, 2 kolom): judul dan ikon kecil sebaris.
+          >= 640px: ikon di atas judul seperti semula (flex-col-reverse). */}
+      <div className="flex items-start justify-between gap-2 sm:flex-col-reverse sm:justify-start sm:gap-3">
+        <p className="text-xs font-medium text-slate-500 sm:text-sm">{title}</p>
+
+        <div className="shrink-0 rounded-lg bg-blue-50 p-1.5 text-blue-600 sm:p-2.5 print:hidden max-sm:[&_svg]:size-4">
+          {icon}
+        </div>
       </div>
 
-      <p className="text-sm font-medium text-slate-500">{title}</p>
-
-      <h3 className="mt-2 break-words text-xl font-bold text-slate-900">
+      <h3 className="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
         {value}
       </h3>
 
-      <p className="mt-2 text-xs text-slate-400 print:hidden">{note}</p>
+      {/* Catatan disembunyikan di ponsel agar kartu tetap pendek */}
+      <p className="mt-2 hidden text-xs text-slate-400 sm:block print:hidden">{note}</p>
     </div>
   );
 }

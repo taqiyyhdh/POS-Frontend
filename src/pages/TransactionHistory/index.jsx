@@ -14,6 +14,14 @@ import {
   ArrowDown 
 } from "lucide-react";
 
+// Warna badge metode pembayaran (dipakai tabel desktop dan kartu ponsel)
+const kelasMetode = (metode) =>
+  metode === "cash"
+    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+    : metode === "transfer"
+    ? "bg-purple-50 text-purple-700 border border-purple-200"
+    : "bg-amber-50 text-amber-700 border border-amber-200";
+
 export default function TransactionHistory() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +134,7 @@ export default function TransactionHistory() {
     <div className="flex min-h-screen bg-slate-50 text-slate-800 antialiased">
       <Sidebar />
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-nav-bawah lg:pb-0">
         <Navbar title="Riwayat Transaksi" />
 
         <div className="p-4 md:p-6 space-y-5">
@@ -165,7 +173,67 @@ export default function TransactionHistory() {
 
           {/* TABEL RIWAYAT TRANSAKSI */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div className="overflow-x-auto">
+            {/* PONSEL (< 768px): satu kartu per transaksi */}
+            <div className="md:hidden">
+              {loading ? (
+                <p className="py-10 text-center text-sm font-medium text-slate-400">
+                  Memuat data transaksi...
+                </p>
+              ) : processedTransactions.length > 0 ? (
+                <ul className="divide-y divide-slate-100">
+                  {processedTransactions.map((trx) => (
+                    <li key={trx.id} className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1.5 font-semibold text-slate-900">
+                            <Receipt size={16} className="shrink-0 text-blue-600" />
+                            <span className="truncate">{trx.invoice_no}</span>
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {new Date(trx.createdAt).toLocaleString("id-ID")}
+                          </p>
+                        </div>
+
+                        <p className="shrink-0 text-right font-bold text-slate-900">
+                          Rp {trx.total_price.toLocaleString("id-ID")}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${kelasMetode(
+                              trx.payment_method
+                            )}`}
+                          >
+                            {trx.payment_method}
+                          </span>
+                          <span className="truncate text-xs text-slate-600">
+                            {trx.user?.name || "Kasir"}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetail(trx)}
+                          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-blue-50 px-4 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-100 active:bg-blue-200 cursor-pointer"
+                        >
+                          <Eye size={15} />
+                          <span>Detail</span>
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-10 text-center text-sm font-medium text-slate-400">
+                  Tidak ada riwayat transaksi ditemukan.
+                </p>
+              )}
+            </div>
+
+            {/* LAYAR >= 768px: tabel */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left border-collapse text-sm">
                 <thead className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 select-none">
                   <tr>
@@ -216,13 +284,9 @@ export default function TransactionHistory() {
                         <td className="p-4 font-medium text-slate-800">{trx.user?.name || "Kasir"}</td>
                         <td className="p-4">
                           <span
-                            className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${
-                              trx.payment_method === "cash"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : trx.payment_method === "transfer"
-                                ? "bg-purple-50 text-purple-700 border border-purple-200"
-                                : "bg-amber-50 text-amber-700 border border-amber-200"
-                            }`}
+                            className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${kelasMetode(
+                              trx.payment_method
+                            )}`}
                           >
                             {trx.payment_method}
                           </span>
