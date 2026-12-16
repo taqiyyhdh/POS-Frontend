@@ -37,6 +37,10 @@ export default function Product() {
 
   const [deleteId, setDeleteId] = useState(null);
 
+  // Pesan error dari backend: di dalam form (simpan) dan di atas tabel (hapus)
+  const [pesanForm, setPesanForm] = useState("");
+  const [pesanHapus, setPesanHapus] = useState("");
+
   useEffect(() => {
     fetchCategories();
     fetchProducts();
@@ -184,6 +188,7 @@ export default function Product() {
       image: null,
       category_id: "",
     });
+    setPesanForm("");
     setIsModalOpen(true);
   };
 
@@ -197,11 +202,13 @@ export default function Product() {
       image: product.image || null,
       category_id: product.category_id || "",
     });
+    setPesanForm("");
     setIsModalOpen(true);
   };
 
   const handleSubmit = async (formDataPayload) => {
     try {
+      setPesanForm("");
       if (selectedProduct) {
         await updateProduct(selectedProduct.id, formDataPayload);
       } else {
@@ -211,16 +218,22 @@ export default function Product() {
       fetchProducts();
     } catch (error) {
       console.error("Gagal menyimpan produk:", error);
+      // Modal tetap terbuka supaya isian bisa langsung diperbaiki
+      setPesanForm(error.response?.data?.message || "Gagal menyimpan produk. Silakan coba lagi.");
     }
   };
 
   const handleConfirmDelete = async () => {
     try {
+      setPesanHapus("");
       await deleteProduct(deleteId);
-      setDeleteId(null);
       fetchProducts();
     } catch (error) {
       console.error("Gagal menghapus produk:", error);
+      setPesanHapus(error.response?.data?.message || "Gagal menghapus produk. Silakan coba lagi.");
+    } finally {
+      // Tutup dialog konfirmasi agar pesan di atas tabel terlihat
+      setDeleteId(null);
     }
   };
 
@@ -404,6 +417,22 @@ export default function Product() {
             </div>
           </div>
 
+          {pesanHapus && (
+            <div
+              role="alert"
+              className="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+            >
+              <span>{pesanHapus}</span>
+              <button
+                type="button"
+                onClick={() => setPesanHapus("")}
+                className="font-semibold hover:underline cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          )}
+
           {/* TABEL DAN INFO/PAGINATION MENYATU DALAM SATU CONTAINER CARD */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <Table
@@ -434,6 +463,7 @@ export default function Product() {
         setFormData={setFormData}
         isEdit={!!selectedProduct}
         categories={categories}
+        errorMessage={pesanForm}
       />
 
       <ConfirmModal

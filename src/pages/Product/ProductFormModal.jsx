@@ -11,6 +11,7 @@ export default function ProductFormModal({
   setFormData,
   isEdit,
   categories = [],
+  errorMessage = "",
 }) {
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -204,6 +205,16 @@ export default function ProductFormModal({
               alt="Preview"
               className="h-24 w-24 rounded-lg border object-cover shadow-sm"
             />
+          </div>
+        )}
+
+        {/* Pesan dari backend, misalnya "Harga jual harus bilangan bulat lebih dari 0" */}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+          >
+            {errorMessage}
           </div>
         )}
 
