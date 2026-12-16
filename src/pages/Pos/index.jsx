@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Sidebar from "../../layouts/Sidebar";
 import Navbar from "../../layouts/Navbar";
 import PosProductCard from "./PosProductCard";
@@ -183,6 +183,13 @@ export default function Pos() {
     return cart.reduce((sum, item) => sum + item.harga_jual * item.qty, 0);
   }, [cart]);
 
+  // Bilah "Lihat keranjang" di ponsel: jumlah barang + gulir ke kartu keranjang
+  const jumlahItem = cart.reduce((sum, item) => sum + item.qty, 0);
+  const keranjangRef = useRef(null);
+  const lihatKeranjang = () => {
+    keranjangRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const nominalBayar = paymentMethod === "cash" ? Number(bayar) || 0 : totalHarga;
   const kembali = paymentMethod === "cash" ? nominalBayar - totalHarga : 0;
 
@@ -342,7 +349,9 @@ export default function Pos() {
           </div>
 
           {/* KERANJANG & PEMBAYARAN (5 Kolom) */}
-          <div className="sticky top-6 lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4 h-fit">
+          <div
+            ref={keranjangRef}
+            className="scroll-mt-4 lg:sticky lg:top-6 lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4 h-fit">
             <div>
               <div className="flex justify-between items-center pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -396,7 +405,7 @@ export default function Pos() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cash")}
-                    className={`py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-11 lg:min-h-0 py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       paymentMethod === "cash"
                         ? "bg-blue-50 border-blue-600 text-blue-700 font-bold shadow-sm"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -409,7 +418,7 @@ export default function Pos() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("transfer")}
-                    className={`py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-11 lg:min-h-0 py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       paymentMethod === "transfer"
                         ? "bg-blue-50 border-blue-600 text-blue-700 font-bold shadow-sm"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -422,7 +431,7 @@ export default function Pos() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("qris")}
-                    className={`py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-11 lg:min-h-0 py-2 px-2 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       paymentMethod === "qris"
                         ? "bg-blue-50 border-blue-600 text-blue-700 font-bold shadow-sm"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -457,7 +466,7 @@ export default function Pos() {
                         type="button"
                         onClick={() => setBayar(String(amt))}
                         disabled={totalHarga === 0}
-                        className="py-1.5 text-xs bg-slate-100 hover:bg-slate-200 disabled:opacity-50 rounded font-medium text-slate-700 transition-colors cursor-pointer"
+                        className="min-h-11 lg:min-h-0 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 rounded font-medium text-slate-700 transition-colors cursor-pointer"
                       >
                         {amt === totalHarga && amt > 0
                           ? "Uang Pas"
@@ -511,6 +520,26 @@ export default function Pos() {
             </div>
           </div>
         </div>
+
+        {/* PONSEL/TABLET (< 1024px): keranjang ada di bawah daftar produk,
+            jadi bilah ini menempel di bawah layar sebagai jalan pintas ke sana.
+            Diletakkan di akhir <main> sehingga saat digulir sampai bawah,
+            bilah berada SETELAH tombol Bayar dan tidak menutupinya. */}
+        {cart.length > 0 && (
+          <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+            <button
+              type="button"
+              onClick={lihatKeranjang}
+              className="flex h-12 w-full items-center justify-between gap-3 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-700 active:bg-blue-800 cursor-pointer"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <ShoppingCart size={18} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">Lihat keranjang · {jumlahItem} item</span>
+              </span>
+              <span className="shrink-0">Rp {totalHarga.toLocaleString("id-ID")}</span>
+            </button>
+          </div>
+        )}
       </main>
 
       <InvoiceModal
