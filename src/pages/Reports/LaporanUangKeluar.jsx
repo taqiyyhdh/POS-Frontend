@@ -58,6 +58,9 @@ const formatTanggalPanjang = (value) => {
       });
 };
 
+// Nilai khusus di pilihan kategori: user ingin membuat kategori baru
+const KATEGORI_BARU = "baru";
+
 const formAwal = () => ({
   tanggal: tanggalHariIni(),
   kategori_id: "",
@@ -223,7 +226,7 @@ export default function LaporanUangKeluar() {
       keterangan: item.keterangan || "",
     });
 
-    setNamaKategori(item.kategori?.nama_kategori || "");
+    setNamaKategori("");
     setModalTambah(true);
   };
 
@@ -248,23 +251,26 @@ export default function LaporanUangKeluar() {
     }
   };
 
-  // Mencari kategori yang sudah ada atau membuat kategori baru
-  const cariAtauBuatKategori = async () => {
-    const nama = namaKategori.trim();
-
-    if (!nama) {
-      throw new Error("Nama kategori pengeluaran wajib diisi.");
+  // Menentukan id kategori dari pilihan di form.
+  // - Memilih kategori yang sudah ada: langsung pakai id-nya.
+  // - Memilih "+ Kategori baru": kalau namanya ternyata sudah ada (huruf
+  //   besar/kecil diabaikan), pakai kategori lama itu. Kalau belum ada,
+  //   baru dibuat. Jadi "air" tidak menjadi kategori kembar dari "Air".
+  const tentukanKategoriId = async () => {
+    if (form.kategori_id !== KATEGORI_BARU) {
+      return form.kategori_id;
     }
 
-    const kategoriLama = kategori.find(
+    const nama = namaKategori.trim();
+    const sudahAda = kategori.find(
       (item) =>
         String(item.nama_kategori || "")
           .trim()
           .toLowerCase() === nama.toLowerCase(),
     );
 
-    if (kategoriLama) {
-      return kategoriLama.id;
+    if (sudahAda) {
+      return sudahAda.id;
     }
 
     setMenyimpanKategori(true);
@@ -273,39 +279,10 @@ export default function LaporanUangKeluar() {
       const response = await api.post("/pengeluaran/kategori", {
         nama_kategori: nama,
       });
-
-      let kategoriBaru =
-        response.data?.data || response.data?.kategori || response.data;
-
-      if (Array.isArray(kategoriBaru)) {
-        kategoriBaru = kategoriBaru[0];
-      }
+      const kategoriBaru = response.data?.data;
 
       if (!kategoriBaru?.id) {
-        const daftarResponse = await api.get("/pengeluaran/kategori");
-
-        const daftar = Array.isArray(daftarResponse.data?.data)
-          ? daftarResponse.data.data
-          : Array.isArray(daftarResponse.data?.kategori)
-            ? daftarResponse.data.kategori
-            : [];
-
-        setKategori(daftar);
-
-        kategoriBaru = daftar.find(
-          (item) =>
-            String(item.nama_kategori || "")
-              .trim()
-              .toLowerCase() === nama.toLowerCase(),
-        );
-      } else {
-        await ambilKategori();
-      }
-
-      if (!kategoriBaru?.id) {
-        throw new Error(
-          "Kategori belum dapat dipastikan tersimpan. Periksa respons API kategori.",
-        );
+        throw new Error("Kategori baru gagal disimpan.");
       }
 
       return kategoriBaru.id;
@@ -319,8 +296,13 @@ export default function LaporanUangKeluar() {
     event.preventDefault();
     setPesanForm("");
 
-    if (!namaKategori.trim()) {
-      setPesanForm("Nama kategori pengeluaran wajib diisi.");
+    if (!form.kategori_id) {
+      setPesanForm("Pilih kategori pengeluaran.");
+      return;
+    }
+
+    if (form.kategori_id === KATEGORI_BARU && !namaKategori.trim()) {
+      setPesanForm("Nama kategori baru wajib diisi.");
       return;
     }
 
@@ -341,7 +323,7 @@ export default function LaporanUangKeluar() {
     setMenyimpan(true);
 
     try {
-      const kategoriTerpilihId = await cariAtauBuatKategori();
+      const kategoriTerpilihId = await tentukanKategoriId();
 
       const payload = {
         tanggal: form.tanggal,
@@ -909,29 +891,54 @@ export default function LaporanUangKeluar() {
                     Kategori Uang Keluar
                   </label>
 
-                  <input
+                  {/* Dulu: satu kotak teks + daftar saran (datalist). Pilihan
+                      kategori tidak terlihat, dan salah ketik langsung jadi
+                      kategori baru. Sekarang memilih dan membuat baru dipisah. */}
+                  <select
                     id="formKategori"
-                    type="text"
-                    list="daftarKategoriPengeluaran"
                     required
-                    maxLength={100}
-                    autoComplete="off"
-                    value={namaKategori}
-                    onChange={(e) => setNamaKategori(e.target.value)}
-                    placeholder="Ketik atau pilih kategori..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-
-                  <datalist id="daftarKategoriPengeluaran">
+                    value={form.kategori_id}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        kategori_id: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  >
+                    <option value="">Pilih kategori...</option>
                     {kategori.map((item) => (
-                      <option key={item.id} value={item.nama_kategori} />
+                      <option key={item.id} value={String(item.id)}>
+                        {item.nama_kategori}
+                      </option>
                     ))}
-                  </datalist>
+                    <option value={KATEGORI_BARU}>+ Kategori baru...</option>
+                  </select>
 
-                  <p className="mt-1 text-xs text-slate-500">
-                    Pilih kategori yang tersedia atau ketik kategori baru.
-                    Kategori baru disimpan saat pengeluaran disimpan.
-                  </p>
+                  {form.kategori_id === KATEGORI_BARU && (
+                    <div className="mt-2">
+                      <label htmlFor="formKategoriBaru" className="sr-only">
+                        Nama kategori baru
+                      </label>
+
+                      <input
+                        id="formKategoriBaru"
+                        type="text"
+                        required
+                        maxLength={100}
+                        autoComplete="off"
+                        autoFocus
+                        value={namaKategori}
+                        onChange={(e) => setNamaKategori(e.target.value)}
+                        placeholder="Nama kategori baru, contoh: Listrik"
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      />
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        Kategori baru disimpan bersama pengeluaran ini.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div>
