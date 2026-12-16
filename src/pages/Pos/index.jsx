@@ -195,11 +195,8 @@ export default function Pos() {
 
     setSubmitting(true);
 
-    const storedUser = JSON.parse(localStorage.getItem("user")) || {};
-    const currentUserId = storedUser.id || null;
-
+    // user_id tidak dikirim lagi: backend mengambilnya dari token login
     const transactionPayload = {
-      user_id: currentUserId,
       payment_method: paymentMethod,
       paid_amount: nominalBayar,
       items: cart.map((item) => ({

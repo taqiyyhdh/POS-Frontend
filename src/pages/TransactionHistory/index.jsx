@@ -3,7 +3,7 @@ import Sidebar from "../../layouts/Sidebar";
 import Navbar from "../../layouts/Navbar";
 import TransactionDetailModal from "../../components/TransactionDetailModal";
 import Pagination from "../../components/ui/Pagination";
-import axios from "axios";
+import { getTransactions } from "../../services/transactionService";
 import { 
   Search, 
   Eye, 
@@ -35,15 +35,20 @@ export default function TransactionHistory() {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      // Kirim parameter page, limit, paymentFilter, dan search ke backend
-      const response = await axios.get(
-        `http://localhost:3000/api/transactions?page=${page}&limit=${limit}&payment_method=${paymentFilter}&search=${search}`
-      ); 
-      
-      if (response.data.success) {
-        setTransactions(response.data.data || []);
-        
-        const pageData = response.data.pagination || {};
+      // Kirim parameter page, limit, paymentFilter, dan search ke backend.
+      // Lewat transactionService (instance `api`), supaya token JWT ikut
+      // terkirim otomatis. axios biasa tidak membawa token -> ditolak 401.
+      const result = await getTransactions({
+        page,
+        limit,
+        payment_method: paymentFilter,
+        search,
+      });
+
+      if (result.success) {
+        setTransactions(result.data || []);
+
+        const pageData = result.pagination || {};
         setPagination({
           totalPages: pageData.totalPages || 1,
           totalItems: pageData.totalItems || 0,
