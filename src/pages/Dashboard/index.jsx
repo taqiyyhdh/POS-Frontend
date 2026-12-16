@@ -6,6 +6,8 @@ import Table from "../../components/ui/Table";
 import { DollarSign, ShoppingCart, Package, AlertTriangle, Receipt } from "lucide-react";
 import { getTransactions } from "../../services/transactionService";
 import { getProducts } from "../../services/productService";
+import { getFinancialReport } from "../../services/reportService";
+import { tanggalHariIni } from "../../utils/tanggal";
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -21,41 +23,28 @@ export default function Dashboard() {
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
-        // Ambil data transaksi dan produk secara paralel
-        const [trxRes, prodRes] = await Promise.all([
-          getTransactions(),
-          getProducts(),
+        // Semua angka dihitung backend, jadi tidak terpotong oleh batas
+        // jumlah data per halaman (produk 5, transaksi 10).
+        // limit: 1 -> kita hanya butuh pagination.totalItems, bukan datanya.
+        const hariIni = tanggalHariIni();
+        const [laporanHariIni, semuaProduk, produkMenipis, trxRes] = await Promise.all([
+          getFinancialReport({ start_date: hariIni, end_date: hariIni }),
+          getProducts({ limit: 1 }),
+          getProducts({ limit: 1, max_stock: 5 }),
+          getTransactions({ limit: 5 }),
         ]);
 
-        const transactions = trxRes.data || trxRes || [];
-        const products = prodRes.data || prodRes || [];
-
-        // 1. Hitung Penjualan & Jumlah Transaksi Hari Ini
-        const todayStr = new Date().toISOString().split("T")[0]; // Format: YYYY-MM-DD
-        let todaySalesTotal = 0;
-        let todayTransactionCount = 0;
-
-        transactions.forEach((trx) => {
-          const trxDate = new Date(trx.createdAt).toISOString().split("T")[0];
-          if (trxDate === todayStr) {
-            todaySalesTotal += Number(trx.total_price || 0);
-            todayTransactionCount += 1;
-          }
-        });
-
-        // 2. Hitung Total Produk & Stok Menipis (stok <= 5)
-        const totalProd = products.length;
-        const lowStock = products.filter((p) => Number(p.stock || p.stok || 0) <= 5).length;
+        const transactions = trxRes.data || [];
 
         setStats({
-          todaySales: todaySalesTotal,
-          todayCount: todayTransactionCount,
-          totalProducts: totalProd,
-          lowStockCount: lowStock,
+          todaySales: Number(laporanHariIni.summary?.total_omset || 0),
+          todayCount: Number(laporanHariIni.summary?.total_transactions || 0),
+          totalProducts: semuaProduk.pagination?.totalItems || 0,
+          lowStockCount: produkMenipis.pagination?.totalItems || 0,
         });
 
-        // 3. Format Transaksi Terbaru agar sama persis dengan Riwayat Transaksi (Batasi 5 data teratas)
-        const formattedRows = transactions.slice(0, 5).map((trx, index) => {
+        // Format Transaksi Terbaru agar sama persis dengan Riwayat Transaksi (5 data teratas)
+        const formattedRows = transactions.map((trx, index) => {
           const formattedDate = trx.createdAt
             ? new Date(trx.createdAt).toLocaleString("id-ID", {
                 day: "2-digit",
