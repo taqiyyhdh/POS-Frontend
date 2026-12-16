@@ -560,8 +560,10 @@ export default function LaporanUangKeluar() {
           )}
 
           {/* KARTU RINGKASAN */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 print:grid-cols-3">
+            {/* Angka terpenting: lebar penuh di bawah 1024px, sepertiga di layar lebar & cetak */}
             <SummaryCard
+              className="col-span-2 lg:col-span-1 print:col-span-1"
               title="Total Uang Keluar"
               value={formatRupiah(ringkasan.total_pengeluaran)}
               note="Sesuai filter yang dipilih"
@@ -1135,20 +1137,27 @@ export default function LaporanUangKeluar() {
   );
 }
 
-function SummaryCard({ title, value, note, icon }) {
+function SummaryCard({ title, value, note, icon, className = "" }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm print:break-inside-avoid print:shadow-none">
-      <div className="mb-3 flex items-center justify-between print:hidden">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">{icon}</div>
+    <div
+      className={`rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 print:break-inside-avoid print:shadow-none ${className}`}
+    >
+      {/* Ponsel (< 640px, 2 kolom): judul dan ikon kecil sebaris.
+          >= 640px: ikon di atas judul seperti semula (flex-col-reverse). */}
+      <div className="flex items-start justify-between gap-2 sm:flex-col-reverse sm:justify-start sm:gap-3">
+        <p className="text-xs font-medium text-slate-500 sm:text-sm">{title}</p>
+
+        <div className="shrink-0 rounded-lg bg-blue-50 p-1.5 text-blue-600 sm:p-2.5 print:hidden max-sm:[&_svg]:size-4">
+          {icon}
+        </div>
       </div>
 
-      <p className="text-sm font-medium text-slate-500">{title}</p>
-
-      <h3 className="mt-2 break-words text-xl font-bold text-slate-900">
+      <h3 className="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
         {value}
       </h3>
 
-      <p className="mt-2 text-xs text-slate-400 print:hidden">{note}</p>
+      {/* Catatan disembunyikan di ponsel agar kartu tetap pendek */}
+      <p className="mt-2 hidden text-xs text-slate-400 sm:block print:hidden">{note}</p>
     </div>
   );
 }

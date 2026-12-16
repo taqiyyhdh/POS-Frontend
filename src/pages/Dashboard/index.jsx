@@ -102,7 +102,7 @@ export default function Dashboard() {
         {/* Isi Dashboard */}
         <div className="p-4 md:p-8 space-y-8">
           {/* Section Kartu Statistik (Grid 4 Kolom Responsif dengan Opsi 2 Layout Vertikal) */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             <StatCard 
               title="Penjualan Hari Ini" 
               value={`Rp ${stats.todaySales.toLocaleString("id-ID")}`} 

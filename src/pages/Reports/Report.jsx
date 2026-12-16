@@ -489,7 +489,7 @@ export default function LaporanPenjualan() {
           </section>
 
           {/* Kartu ringkasan */}
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <SummaryCard
               title="Total Penjualan"
               value={formatRupiah(summary.totalPenjualan)}
@@ -844,16 +844,18 @@ export default function LaporanPenjualan() {
 // Komponen kartu ringkasan
 function SummaryCard({ title, value, icon }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm print:break-inside-avoid print:shadow-none">
-      <div className="mb-4 flex items-center justify-between print:hidden">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5 print:break-inside-avoid print:shadow-none">
+      {/* Ponsel (< 640px, 2 kolom): judul dan ikon kecil sebaris.
+          >= 640px: ikon di atas judul seperti semula (flex-col-reverse). */}
+      <div className="flex items-start justify-between gap-2 sm:flex-col-reverse sm:justify-start sm:gap-4">
+        <p className="text-xs text-slate-500 sm:text-sm">{title}</p>
+
+        <div className="shrink-0 rounded-lg bg-blue-50 p-1.5 text-blue-600 sm:p-2.5 print:hidden max-sm:[&_svg]:size-4">
           {icon}
         </div>
       </div>
 
-      <p className="text-sm text-slate-500">{title}</p>
-
-      <h3 className="mt-1 break-words text-xl font-bold text-slate-800">
+      <h3 className="mt-1 break-words text-lg font-bold text-slate-800 sm:text-xl">
         {value}
       </h3>
     </div>
