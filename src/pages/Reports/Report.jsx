@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   RefreshCw,
@@ -14,7 +14,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import api from "../../services/api";
+import { getFinancialReport } from "../../services/reportService";
+import { tanggalHariIni } from "../../utils/tanggal";
 import Sidebar from "../../layouts/Sidebar";
 import Navbar from "../../layouts/Navbar";
 import TransactionDetailModal from "../../components/TransactionDetailModal";
@@ -69,23 +70,31 @@ export default function LaporanPenjualan() {
     trx.cashier?.name ||
     "Kasir";
 
-  // Mengambil transaksi dari backend
-  const loadTransactions = async () => {
+  // Nomor permintaan terakhir. Kalau tanggal diganti cepat, jawaban lama
+  // yang datang belakangan tidak boleh menimpa data periode yang baru.
+  const permintaanTerakhir = useRef(0);
+
+  // Mengambil transaksi dari laporan keuangan backend.
+  // Dulu memakai /transactions yang hanya mengirim 10 data, jadi ringkasan
+  // salah. /reports/financial mengirim SEMUA transaksi pada periode itu,
+  // dan filter tanggal dikerjakan backend (dibaca sebagai hari WIB).
+  const loadTransactions = useCallback(async () => {
+    const nomor = ++permintaanTerakhir.current;
+
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/transactions");
+      const result = await getFinancialReport({
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
+      });
+      if (nomor !== permintaanTerakhir.current) return;
 
-      const data = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.data)
-          ? response.data.data
-          : [];
-
-      setTransactions(data);
+      setTransactions(Array.isArray(result.data) ? result.data : []);
       setCurrentPage(1);
     } catch (err) {
+      if (nomor !== permintaanTerakhir.current) return;
       console.error("Gagal mengambil transaksi:", err);
 
       setError(
@@ -93,31 +102,19 @@ export default function LaporanPenjualan() {
           "Gagal mengambil data laporan penjualan."
       );
     } finally {
-      setLoading(false);
+      if (nomor === permintaanTerakhir.current) setLoading(false);
     }
-  };
+  }, [startDate, endDate]);
 
+  // Ambil ulang dari backend setiap kali periode tanggal berubah
+  // (loadTransactions dibuat ulang oleh useCallback saat tanggal berubah)
   useEffect(() => {
     loadTransactions();
-  }, []);
+  }, [loadTransactions]);
 
-  // Filter transaksi berdasarkan pencarian dan tanggal
+  // Filter transaksi berdasarkan pencarian (tanggal sudah difilter backend)
   const filteredTransactions = useMemo(() => {
     return transactions.filter((trx) => {
-      const createdAt = new Date(trx.createdAt);
-
-      if (startDate) {
-        const start = new Date(`${startDate}T00:00:00`);
-
-        if (createdAt < start) return false;
-      }
-
-      if (endDate) {
-        const end = new Date(`${endDate}T23:59:59.999`);
-
-        if (createdAt > end) return false;
-      }
-
       const keyword = search.toLowerCase().trim();
 
       if (!keyword) return true;
@@ -130,7 +127,7 @@ export default function LaporanPenjualan() {
         cashier.includes(keyword)
       );
     });
-  }, [transactions, search, startDate, endDate]);
+  }, [transactions, search]);
 
   // Reset halaman saat filter atau jumlah data berubah
   useEffect(() => {
@@ -295,9 +292,7 @@ export default function LaporanPenjualan() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `laporan-penjualan-${new Date()
-      .toISOString()
-      .slice(0, 10)}.csv`;
+    link.download = `laporan-penjualan-${tanggalHariIni()}.csv`;
 
     document.body.appendChild(link);
     link.click();
