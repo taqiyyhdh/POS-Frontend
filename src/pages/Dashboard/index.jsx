@@ -100,7 +100,7 @@ export default function Dashboard() {
         <Navbar title="Dashboard" />
 
         {/* Isi Dashboard */}
-        <div className="p-6 md:p-8 space-y-8">
+        <div className="p-4 md:p-8 space-y-8">
           {/* Section Kartu Statistik (Grid 4 Kolom Responsif dengan Opsi 2 Layout Vertikal) */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <StatCard 
@@ -137,7 +137,7 @@ export default function Dashboard() {
               </h2>
             </div>
             
-            <div className="p-6">
+            <div className="p-4 md:p-6">
               {loading ? (
                 <p className="text-center text-sm text-gray-500 py-4">Memuat data...</p>
               ) : (

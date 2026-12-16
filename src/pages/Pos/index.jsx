@@ -243,7 +243,7 @@ export default function Pos() {
     <div className="flex min-h-screen bg-gray-50 text-gray-800 antialiased">
       <Sidebar />
 
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto">
         <Navbar title="Point of Sale (Kasir)" />
 
         <div className="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">

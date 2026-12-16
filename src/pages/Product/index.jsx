@@ -353,7 +353,7 @@ export default function Product() {
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         <Navbar title="Kelola Produk" />
 
-        <div className="p-6 md:p-8 space-y-6">
+        <div className="p-4 md:p-8 space-y-6">
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-center">
             <div className="relative flex-1 w-full">
               <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
