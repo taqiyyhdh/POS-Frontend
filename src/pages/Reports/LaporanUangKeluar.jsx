@@ -667,7 +667,69 @@ export default function LaporanUangKeluar() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto print:overflow-visible">
+                {/* PONSEL (< 768px): satu kartu per pengeluaran */}
+                <ul className="divide-y divide-slate-100 md:hidden print:hidden">
+                  {dataHalaman.map((item, index) => (
+                    <li key={item.id ?? index} className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                            {item.kategori?.nama_kategori || "-"}
+                          </span>
+
+                          <p className="mt-1.5 break-words text-sm text-slate-700">
+                            {item.keterangan || "-"}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {formatTanggal(item.tanggal)} ·{" "}
+                            <span className="capitalize">
+                              {item.metode_pembayaran || "-"}
+                            </span>
+                          </p>
+                        </div>
+
+                        <p className="shrink-0 text-right text-sm font-bold text-slate-900">
+                          {formatRupiah(item.nominal)}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => bukaEdit(item)}
+                          aria-label={`Edit pengeluaran ${indeksPertama + index + 1}`}
+                          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 text-sm font-semibold text-amber-700 hover:bg-amber-100 active:bg-amber-200"
+                        >
+                          <Pencil size={15} />
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => hapusPengeluaran(item)}
+                          aria-label={`Hapus pengeluaran ${indeksPertama + index + 1}`}
+                          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 text-sm font-semibold text-rose-700 hover:bg-rose-100 active:bg-rose-200"
+                        >
+                          <Trash2 size={15} />
+                          Hapus
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+
+                  <li className="flex items-center justify-between gap-3 bg-slate-50 p-4">
+                    <span className="text-sm font-bold text-slate-800">
+                      Total Pengeluaran
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {formatRupiah(ringkasan.total_pengeluaran)}
+                    </span>
+                  </li>
+                </ul>
+
+                {/* LAYAR >= 768px dan SAAT DICETAK: tabel */}
+                <div className="hidden overflow-x-auto md:block print:block print:overflow-visible">
                   <table className="w-full min-w-[850px] table-auto text-left text-sm print:min-w-0 print:table-fixed print:text-xs">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 print:bg-slate-100">
                       <tr>
