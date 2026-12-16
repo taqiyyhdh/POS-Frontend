@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Menu } from "lucide-react";
 import { getRole } from "../utils/auth";
+import { useSidebar } from "./sidebarContext";
 
 const ROLE_LABEL = {
   admin: "Admin",
@@ -22,6 +23,7 @@ export default function Navbar({
 }) {
   const navigate = useNavigate();
   const user = readUser();
+  const { mobileOpen, openSidebar } = useSidebar();
 
   const role = getRole(); 
   const displayName =
@@ -70,30 +72,45 @@ export default function Navbar({
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4 shadow-sm">
-        {/* Judul & Subtitle */}
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-gray-800 md:text-2xl">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-0.5 text-xs text-gray-500 md:text-sm">
-              {subtitle}
-            </p>
-          )}
+      <header className="flex items-center justify-between gap-2 border-b border-gray-200 bg-white px-4 py-3 shadow-sm sm:gap-3 md:px-6 md:py-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          {/* Tombol buka laci menu: hanya di layar < 1024px (lihat Sidebar.jsx) */}
+          <button
+            type="button"
+            onClick={openSidebar}
+            aria-label="Buka menu navigasi"
+            aria-controls="sidebar-menu"
+            aria-expanded={mobileOpen}
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 lg:hidden"
+          >
+            <Menu size={20} aria-hidden="true" />
+            <span>Menu</span>
+          </button>
+
+          {/* Judul & Subtitle (subtitle disembunyikan di layar < 640px agar bar tidak sesak) */}
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold leading-tight tracking-tight text-gray-800 md:text-2xl">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="mt-0.5 hidden text-xs text-gray-500 sm:block md:text-sm">
+                {subtitle}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Menu profil */}
-        <div className="relative" ref={menuRef}>
+        <div className="relative shrink-0" ref={menuRef}>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="Menu profil"
-            className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:pr-3"
+            className="flex items-center gap-3 rounded-full p-1 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:pr-3"
           >
-            <span className="flex h-10 w-10 select-none items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white shadow-md ring-2 ring-blue-100">
+            <span className="flex h-9 w-9 select-none md:h-10 md:w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white shadow-md ring-2 ring-blue-100">
               {initial}
             </span>
             <span className="hidden min-w-0 text-left md:block">

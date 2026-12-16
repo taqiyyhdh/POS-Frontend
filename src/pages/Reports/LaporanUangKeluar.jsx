@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import api from "../../services/api";
 import Sidebar from "../../layouts/Sidebar";
+import Navbar from "../../layouts/Navbar";
 
 const formatRupiah = (value) =>
   new Intl.NumberFormat("id-ID", {
@@ -418,8 +419,16 @@ export default function LaporanUangKeluar() {
         <Sidebar />
       </div>
 
-      <main className="min-w-0 flex-1 p-4 md:p-8 print:w-full print:min-w-0 print:p-0">
-        <div className="mx-auto max-w-7xl space-y-6 print:max-w-none print:space-y-4">
+      <main className="flex min-w-0 flex-1 flex-col print:block print:w-full print:min-w-0">
+        {/* Navbar: judul halaman, tombol Menu (ponsel), dan profil/logout */}
+        <div className="print:hidden">
+          <Navbar
+            title="Laporan Uang Keluar"
+            subtitle="Pantau dan evaluasi seluruh pengeluaran konter Anda."
+          />
+        </div>
+
+        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8 print:max-w-none print:space-y-4 print:p-0">
           {/* KOP LAPORAN CETAK */}
           <header className="mb-5 hidden border-b-2 border-slate-700 pb-4 text-center print:block">
             <h1 className="text-xl font-bold uppercase tracking-wide text-slate-900">
@@ -443,42 +452,26 @@ export default function LaporanUangKeluar() {
             </p>
           </header>
 
-          {/* JUDUL DAN TOMBOL */}
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
-            <div>
-              <p className="text-sm font-medium text-blue-600">
-                POSify / Laporan
-              </p>
+          {/* TOMBOL AKSI (judul sudah ada di Navbar) */}
+          <div className="flex flex-wrap gap-2 sm:justify-end print:hidden">
+            <button
+              type="button"
+              onClick={bukaModal}
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            >
+              <Plus size={17} />
+              Tambah Pengeluaran
+            </button>
 
-              <h1 className="mt-1 text-2xl font-bold text-slate-800 md:text-3xl">
-                Laporan Uang Keluar
-              </h1>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Pantau dan evaluasi seluruh pengeluaran konter Anda.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={bukaModal}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
-              >
-                <Plus size={17} />
-                Tambah Pengeluaran
-              </button>
-
-              <button
-                type="button"
-                onClick={() => window.print()}
-                disabled={loading}
-                className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
-              >
-                <Printer size={17} />
-                Cetak Laporan
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              disabled={loading}
+              className="flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
+            >
+              <Printer size={17} />
+              Cetak Laporan
+            </button>
           </div>
 
           {/* FILTER LAPORAN */}
