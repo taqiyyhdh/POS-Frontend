@@ -320,7 +320,7 @@ export default function LaporanPenjualan() {
         <Sidebar />
       </div>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto pb-nav-bawah lg:pb-0 print:pb-0">
         {/* Navbar */}
         <div className="print:hidden">
           <Navbar title="Laporan Penjualan" />

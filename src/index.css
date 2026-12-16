@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+/* Ruang untuk navigasi bawah di ponsel (src/layouts/BottomNav.jsx).
+   Tinggi bar 4rem (64px) + area aman bawah layar (mis. iPhone dengan garis home).
+   Dipakai dengan varian lg:, contoh: "pb-nav-bawah lg:pb-0". */
+@utility pb-nav-bawah {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+/* Jarak dari bawah layar setinggi navigasi bawah, untuk panel "Menu lainnya"
+   yang muncul tepat di atas bar. Contoh: "bottom-nav-bawah". */
+@utility bottom-nav-bawah {
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+/* Animasi panel naik dari bawah ("motion-safe:animate-naik": tidak dijalankan
+   jika pengguna memilih kurangi animasi di pengaturan perangkat). */
+@theme {
+  --animate-naik: naik 0.2s ease-out;
+
+  @keyframes naik {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/* Tinggi layar dikurangi navigasi bawah, untuk halaman yang punya
+   area gulir sendiri (POS). Contoh: "h-layar-tanpa-nav lg:h-dvh". */
+@utility h-layar-tanpa-nav {
+  height: calc(100dvh - 4rem - env(safe-area-inset-bottom));
+}

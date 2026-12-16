@@ -250,7 +250,7 @@ export default function Pos() {
     <div className="flex min-h-screen bg-gray-50 text-gray-800 antialiased">
       <Sidebar />
 
-      <main className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 h-layar-tanpa-nav lg:h-dvh overflow-y-auto">
         <Navbar title="Point of Sale (Kasir)" />
 
         <div className="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -522,11 +522,13 @@ export default function Pos() {
         </div>
 
         {/* PONSEL/TABLET (< 1024px): keranjang ada di bawah daftar produk,
-            jadi bilah ini menempel di bawah layar sebagai jalan pintas ke sana.
-            Diletakkan di akhir <main> sehingga saat digulir sampai bawah,
-            bilah berada SETELAH tombol Bayar dan tidak menutupinya. */}
+            jadi bilah ini menempel di bawah area gulir sebagai jalan pintas ke sana.
+            Tinggi <main> sudah dikurangi navigasi bawah (h-layar-tanpa-nav),
+            jadi bilah ini duduk tepat DI ATAS navigasi bawah. Karena diletakkan
+            di akhir <main>, saat digulir sampai bawah bilah berada SETELAH
+            tombol Bayar dan tidak menutupinya. */}
         {cart.length > 0 && (
-          <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+          <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
             <button
               type="button"
               onClick={lihatKeranjang}

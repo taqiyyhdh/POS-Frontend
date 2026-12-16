@@ -419,7 +419,7 @@ export default function LaporanUangKeluar() {
         <Sidebar />
       </div>
 
-      <main className="flex min-w-0 flex-1 flex-col print:block print:w-full print:min-w-0">
+      <main className="flex min-w-0 flex-1 flex-col pb-nav-bawah lg:pb-0 print:block print:w-full print:min-w-0 print:pb-0">
         {/* Navbar: judul halaman, tombol Menu (ponsel), dan profil/logout */}
         <div className="print:hidden">
           <Navbar

@@ -134,7 +134,7 @@ export default function TransactionHistory() {
     <div className="flex min-h-screen bg-slate-50 text-slate-800 antialiased">
       <Sidebar />
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-nav-bawah lg:pb-0">
         <Navbar title="Riwayat Transaksi" />
 
         <div className="p-4 md:p-6 space-y-5">

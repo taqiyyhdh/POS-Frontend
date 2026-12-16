@@ -95,7 +95,7 @@ export default function Dashboard() {
       <Sidebar />
 
       {/* Area Konten Utama */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto pb-nav-bawah lg:pb-0">
         {/* Header / Navbar */}
         <Navbar title="Dashboard" />
 
