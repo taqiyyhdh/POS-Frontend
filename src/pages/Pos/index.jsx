@@ -43,31 +43,21 @@ export default function Pos() {
     fetchProducts();
   }, [search, selectedCategory, page]);
 
-  // Helper rekursif untuk mendapatkan seluruh ID anak kategori di bawah kategori utama
-  const getAllChildCategoryIds = (parentId) => {
-    const numericParentId = Number(parentId);
-    let ids = [numericParentId];
-
-    const children = categories.filter((c) => Number(c.parent_id) === numericParentId);
-    children.forEach((child) => {
-      ids = [...ids, ...getAllChildCategoryIds(child.id)];
-    });
-
-    return ids;
-  };
-
   const fetchProducts = async () => {
     try {
-      // Ambil produk dari backend (tanpa mengirim category_id agar backend tidak error)
+      // Filter kategori dikerjakan backend (kategori utama ikut semua
+      // subkategorinya) SEBELUM dibagi per halaman, jadi jumlah halaman
+      // dan total produk sesuai kategori yang dipilih.
       const response = await getProducts({
         search,
         page,
         limit,
+        category_id: selectedCategory || undefined,
       });
 
-      let productList = response.data || [];
+      const productList = response.data || [];
 
-      let mappedProducts = productList.map((p) => ({
+      const mappedProducts = productList.map((p) => ({
         id: p.id,
         nama_produk: p.product_name || p.nama_produk,
         harga_jual: Number(p.selling_price !== undefined ? p.selling_price : p.harga_jual),
@@ -75,12 +65,6 @@ export default function Pos() {
         kategori_id: p.category_id !== undefined ? p.category_id : p.kategori_id,
         image: p.image || p.foto || null,
       }));
-
-      // --- FILTER KATEGORI UTAMA SECARA LOKAL DI FRONTEND ---
-      if (selectedCategory) {
-        const validCategoryIds = getAllChildCategoryIds(selectedCategory).map((id) => String(id));
-        mappedProducts = mappedProducts.filter((p) => validCategoryIds.includes(String(p.kategori_id)));
-      }
 
       setProducts(mappedProducts);
 
