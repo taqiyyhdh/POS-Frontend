@@ -14,7 +14,7 @@ export default function InvoiceModal({ isOpen, onClose, transactionData }) {
 
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs font-mono space-y-2">
           <div className="text-center border-b border-dashed border-slate-300 pb-2">
-            <p className="font-bold text-sm text-slate-800">POSIFY KONTER</p>
+            <p className="font-bold text-sm text-slate-800">POSIFY</p>
             <p className="text-[10px] text-slate-400">{transactionData.tanggal}</p>
           </div>
 

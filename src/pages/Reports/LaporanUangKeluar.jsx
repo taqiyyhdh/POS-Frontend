@@ -424,7 +424,7 @@ export default function LaporanUangKeluar() {
         <div className="print:hidden">
           <Navbar
             title="Laporan Uang Keluar"
-            subtitle="Pantau dan evaluasi seluruh pengeluaran konter Anda."
+            subtitle="Pantau dan evaluasi seluruh pengeluaran toko Anda."
           />
         </div>
 
@@ -1101,7 +1101,7 @@ export default function LaporanUangKeluar() {
                         keterangan: e.target.value,
                       })
                     }
-                    placeholder="Contoh: Pembelian perlengkapan konter"
+                    placeholder="Contoh: Pembelian perlengkapan toko"
                     className="w-full rounded-xl border border-slate-300 px-3 py-2.5"
                   />
                 </div>
